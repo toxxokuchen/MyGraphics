@@ -81,16 +81,29 @@ public class MyClass extends JPanel {
 
 
         void mainFunc(int x1, int y1, int x2, int y2){ //DDA 알고리즘의 메인 메소드
-            double m; //기울기 구하기: 수평의 경우는 우선 생각치 않는 것으로 한다.
-            m=(y2-y1)/(x2-x1);
-            double mStack=0;
 
-            if(m>0&&m<=1){
+            System.out.println("("+x1+", "+y1+" to ("+x2+", "+y2+")");
+
+            double m; //기울기 구하기: 수평의 경우는 우선 생각치 않는 것으로 한다.
+            m=(double)(y2-y1)/(x2-x1);
+            double mStack=0;
+            System.out.println(m);
+            /*
+            if(m>0&&m<=1){ // 실제로는 1<m에서 적용됨이 확인됨
                 for(int i = x1; i < x2; ++i) {
                     mStack += m;
                     arr.add(arr.size(), new xypos(i, (int) ((double) i + mStack)));
                 }
             }
+*/
+            for(int i = x1; i < x2; ++i) {
+                mStack += m;
+                arr.add(arr.size(), new xypos(i, (int) ((double) i + mStack)));
+            }
+
+
+
+            mStack=0;
         }
     }
     class panel_control extends JPanel{
@@ -117,12 +130,16 @@ public class MyClass extends JPanel {
             add(btnClear);
 
 
-            String xa=x1.getText();
 
 
             btn1.addActionListener(e -> {
+                int xa=Integer.parseInt(x1.getText());
+                int ya=Integer.parseInt(y1.getText());
+                int xb=Integer.parseInt(x2.getText());
+                int yb=Integer.parseInt(y2.getText());
+
                 DDA_Algorithm DDA=new DDA_Algorithm();
-                DDA.mainFunc();// 여기에다 DDA 알고리즘 호출
+                DDA.mainFunc(xa, ya, xb, yb);// 여기에다 DDA 알고리즘 호출
                 gpanel.repaint();
                 //arr.clear();    //좌표리스트 초기화
             });
