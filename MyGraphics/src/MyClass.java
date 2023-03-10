@@ -35,7 +35,6 @@ public class MyClass extends JPanel {
             //모눈종이 끝 선 안잘리게 패널 크기를 모눈종이보다 조금 더 크게 한다.
             setPreferredSize(new Dimension((sizeX+1)*2, (sizeY+1)*2));
         }
-
         public void paintComponent(Graphics g){     // g는 GraphicsContext 객체
             super.paintComponent(g);
             Graphics2D g2 = (Graphics2D)g;
@@ -60,7 +59,6 @@ public class MyClass extends JPanel {
             }
         }
     }
-
     class panel_control extends JPanel{
         JTextField x1, y1, x2, y2;
         JButton btn1, btnClear;
@@ -77,7 +75,7 @@ public class MyClass extends JPanel {
             int temp2 = x1;
             int temp3 = x2;
             float rem = 0;
-            if(m > 0 && m <= 1) { //기울기가 0부터 1사이일 경우
+            if(m > 0 && m <= 1) { //기울기가 0부터 1사이일 경우 + 1일 경우
                 for (int i = x1; i < x2; i++) {
                     arr.add(arr.size(), new xypos(dx, dy));//arraylist에 추가
                     dx += 1;
@@ -99,7 +97,7 @@ public class MyClass extends JPanel {
                 }
                 arr.add(arr.size(), new xypos(x2,y2));
             }
-            else if(m >-1 && m < 0){ //기울기가 -1보다 크고 0보다 작을 때
+            else if(m >=-1 && m < 0){ //기울기가 -1보다 같거나 크고 0보다 작을 때
                 for(int i = x1; i < x2; i++){
                     arr.add(arr.size(), new xypos(dx, dy));
                     dx += 1;
