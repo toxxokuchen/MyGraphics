@@ -61,55 +61,67 @@ public class MyClass extends JPanel {
         }
     }
 
-    class DDA_Algorithm{
-
-        /*
-        private int x1;
-        private int y1;
-        private int x2;
-        private int y2;
-
-        void textInput(int x1, int y1, int x2, int y2){ //텍스트 필드에서 인풋을 클래스 내에 대입연산하는 메소드
-            this.x1=x1;
-            this.y1=y1;
-            this.x2=x2;
-            this.y2=y2;
-        }
-
-
-         */
-
-
-        void mainFunc(int x1, int y1, int x2, int y2){ //DDA 알고리즘의 메인 메소드
-
-            System.out.println("("+x1+", "+y1+" to ("+x2+", "+y2+")");
-
-            double m; //기울기 구하기: 수평의 경우는 우선 생각치 않는 것으로 한다.
-            m=(double)(y2-y1)/(x2-x1);
-            double mStack=0;
-            System.out.println(m);
-            /*
-            if(m>0&&m<=1){ // 실제로는 1<m에서 적용됨이 확인됨
-                for(int i = x1; i < x2; ++i) {
-                    mStack += m;
-                    arr.add(arr.size(), new xypos(i, (int) ((double) i + mStack)));
-                }
-            }
-*/
-            for(int i = x1; i < x2; ++i) {
-                mStack += m;
-                arr.add(arr.size(), new xypos(i, (int) ((double) i + mStack)));
-            }
-
-
-
-            mStack=0;
-        }
-    }
     class panel_control extends JPanel{
         JTextField x1, y1, x2, y2;
         JButton btn1, btnClear;
-
+        private void DDA_Algorithm(int x1, int y1, int x2, int y2){
+            float m = (float)(y2-y1)/(float)(x2-x1);
+            float procalm = (float)(x2-x1)/(float)(y2-y1);
+            System.out.println(m);
+            System.out.println(procalm);
+            int dx = x1;
+            int dy = y1;
+            int dxx = x2;
+            int dyy = y2;
+            int temp1 = y1;
+            int temp2 = x1;
+            int temp3 = x2;
+            float rem = 0;
+            if(m > 0 && m <= 1) { //기울기가 0부터 1사이일 경우
+                for (int i = x1; i < x2; i++) {
+                    arr.add(arr.size(), new xypos(dx, dy));//arraylist에 추가
+                    dx += 1;
+                    rem += m;
+                    dy = (int) Math.round(rem + temp1);
+                    System.out.print(dx);
+                    System.out.println(" " + dy);
+                }
+                arr.add(arr.size(), new xypos(x2, y2));
+            }
+            else if(m > 1 && x1 != x2){ //기울기가 1보다 크고 |이 아닐때
+                for(int i = y1; i < y2; i++){
+                    arr.add(arr.size(), new xypos(dx, dy));
+                    dy += 1;
+                    rem += procalm;
+                    dx = (int)Math.round(rem+temp2);
+                    System.out.print(dx);
+                    System.out.println(" " + dy);
+                }
+                arr.add(arr.size(), new xypos(x2,y2));
+            }
+            else if(m >-1 && m < 0){ //기울기가 -1보다 크고 0보다 작을 때
+                for(int i = x1; i < x2; i++){
+                    arr.add(arr.size(), new xypos(dx, dy));
+                    dx += 1;
+                    rem += m;
+                    dy = (int)Math.round(rem+temp1);
+                    System.out.print(dx);
+                    System.out.println(" " + dy);
+                }
+                arr.add(arr.size(), new xypos(x2,y2));
+            }
+            else if(m < -1){ //기울기가 -1보다 작고 |이 아닐때
+                for(int i = y2; i < y1; i++){
+                    arr.add(arr.size(), new xypos(dxx, dyy));
+                    dyy += 1;
+                    rem += procalm;
+                    dxx = (int)Math.round(rem+temp3);
+                    System.out.print(dxx);
+                    System.out.println(" " + dyy);
+                }
+                arr.add(arr.size(), new xypos(x1,y1));
+            }
+        }
         panel_control(){
             setPreferredSize(new Dimension(300, 100));
             x1 = new JTextField();  //좌표값 입력 텍스트필드
@@ -129,17 +141,15 @@ public class MyClass extends JPanel {
             add(y2);
             add(btnClear);
 
-
-
-
             btn1.addActionListener(e -> {
-                int xa=Integer.parseInt(x1.getText());
-                int ya=Integer.parseInt(y1.getText());
-                int xb=Integer.parseInt(x2.getText());
-                int yb=Integer.parseInt(y2.getText());
+                // 입력값 받아오기
+                int x = Integer.parseInt(x1.getText());
+                int xx = Integer.parseInt(x2.getText());
+                int y = Integer.parseInt(y1.getText());
+                int yy = Integer.parseInt(y2.getText());
 
-                DDA_Algorithm DDA=new DDA_Algorithm();
-                DDA.mainFunc(xa, ya, xb, yb);// 여기에다 DDA 알고리즘 호출
+                //DDA알고리즘 호출
+                DDA_Algorithm(x,y,xx,yy);
                 gpanel.repaint();
                 //arr.clear();    //좌표리스트 초기화
             });

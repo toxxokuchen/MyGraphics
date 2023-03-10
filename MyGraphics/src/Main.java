@@ -12,7 +12,6 @@ public class Main extends JFrame{
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
     }
-
     public static void main(String[] args) {
         Main cgMain = new Main();
     }
