@@ -75,6 +75,8 @@ public class MyClass extends JPanel {
             int temp2 = x1;
             int temp3 = x2;
             float rem = 0;
+
+
             if(m > 0 && m <= 1) { //기울기가 0부터 1사이일 경우 + 1일 경우
                 for (int i = x1; i < x2; i++) {
                     arr.add(arr.size(), new xypos(dx, dy));//arraylist에 추가
@@ -145,6 +147,16 @@ public class MyClass extends JPanel {
                 int xx = Integer.parseInt(x2.getText());
                 int y = Integer.parseInt(y1.getText());
                 int yy = Integer.parseInt(y2.getText());
+
+                if(x>xx){ //만일 x값이 음수방향으로 증가할 경우 시작점과 끝점을 뒤집는다.
+                    int tmpX=x;
+                    x=xx;
+                    xx=tmpX;
+
+                    int tmpY=y;
+                    y=yy;
+                    yy=tmpY;
+                }
 
                 //DDA알고리즘 호출
                 DDA_Algorithm(x,y,xx,yy);
