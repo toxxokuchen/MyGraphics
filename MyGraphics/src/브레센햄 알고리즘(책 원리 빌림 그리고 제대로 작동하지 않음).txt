@@ -1,3 +1,69 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.geom.Line2D;
+import java.util.ArrayList;
+
+public class MyClass extends JPanel {
+
+    private final int pix = 10;      // 픽셀 1개 가로세로 크기
+    private final int numX = 30;   // 제1사분면 x 좌표 범위
+    private final int numY = 30;   // 제1사분면 y 좌표 범위
+    private final int sizeX = numX*pix; // 모눈종이 x축 크기
+    private final int sizeY = numY*pix; // 모눈종이 y축 크기
+    private ArrayList<xypos> arr;
+    private panel_graph gpanel;
+
+    MyClass() {
+        setLayout(new FlowLayout());
+        gpanel = new panel_graph();
+        add(gpanel);
+        add(new panel_control());
+        arr = new ArrayList<>();
+    }
+
+    //(x,y)좌표 점 클래스
+    class xypos{
+        int x, y;
+        public xypos(int x, int y){
+            this.x = x;
+            this.y = y;
+        }
+    }
+
+    class panel_graph extends JPanel{
+        panel_graph(){
+            //모눈종이 끝 선 안잘리게 패널 크기를 모눈종이보다 조금 더 크게 한다.
+            setPreferredSize(new Dimension((sizeX+1)*2, (sizeY+1)*2));
+        }
+        public void paintComponent(Graphics g){     // g는 GraphicsContext 객체
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D)g;
+            g2.translate(sizeX,sizeY);      // 원점을 (sizeX,sizeY)로 이동.
+            g2.setColor(Color.BLACK);
+            //모눈종이 가로세로줄 그리기
+            //좌표평면 그리기
+            g2.setStroke(new BasicStroke(1));  //stroke : 도형 테두리 설정. 내부채우기설정은 setFill.
+            for(int i=-sizeY; i<=sizeY; i+=pix){
+                g2.drawLine(-sizeX, i, sizeX, i);
+            }
+            for(int i=-sizeX; i<=sizeX; i+=pix){
+                g2.drawLine(i, -sizeY, i, sizeY);
+            }
+            // x,y축 그리기(굵은 선)
+            g2.setStroke(new BasicStroke(2));
+            g2.drawLine(-sizeX, 0, sizeX, 0);
+            g2.drawLine(0, -sizeY, 0, sizeY);
+            //그림 그리기
+            for(xypos p : arr){
+                g2.fillRect(p.x*pix, -(p.y+1)*pix, pix, pix);   // 네모는 왼쪽위에서 아래로 그림
+            }
+        }
+    }
+    class panel_control extends JPanel{
+        JTextField x1, y1, x2, y2;
+
+        JButton btn1, btn2, btnClear;
+
         private void bresenham_Algorithm(int x1, int y1, int x2, int y2){
             int dx=Math.abs(x2-x1);
             int dy=Math.abs(y2-y1);
@@ -32,3 +98,139 @@
             }
 
         }
+
+        private void DDA_Algorithm(int x1, int y1, int x2, int y2){
+            float m = (float)(y2-y1)/(float)(x2-x1);
+            float procalm = (float)(x2-x1)/(float)(y2-y1);
+            System.out.println(m);
+            System.out.println(procalm);
+            int dx = x1;
+            int dy = y1;
+            int dxx = x2;
+            int dyy = y2;
+            int temp1 = y1;
+            int temp2 = x1;
+            int temp3 = x2;
+            float rem = 0;
+
+
+            if(m > 0 && m <= 1) { //기울기가 0부터 1사이일 경우 + 1일 경우
+                for (int i = x1; i < x2; i++) {
+                    arr.add(arr.size(), new xypos(dx, dy));//arraylist에 추가
+                    dx += 1;
+                    rem += m;
+                    dy = (int) Math.round(rem + temp1);
+                    System.out.print(dx);
+                    System.out.println(" " + dy);
+                }
+                arr.add(arr.size(), new xypos(x2, y2));
+            }
+            else if(m > 1 && x1 != x2){ //기울기가 1보다 크고 |이 아닐때
+                for(int i = y1; i < y2; i++){
+                    arr.add(arr.size(), new xypos(dx, dy));
+                    dy += 1;
+                    rem += procalm;
+                    dx = (int)Math.round(rem+temp2);
+                    System.out.print(dx);
+                    System.out.println(" " + dy);
+                }
+                arr.add(arr.size(), new xypos(x2,y2));
+            }
+            else if(m >=-1 && m < 0){ //기울기가 -1보다 같거나 크고 0보다 작을 때
+                for(int i = x1; i < x2; i++){
+                    arr.add(arr.size(), new xypos(dx, dy));
+                    dx += 1;
+                    rem += m;
+                    dy = (int)Math.round(rem+temp1);
+                    System.out.print(dx);
+                    System.out.println(" " + dy);
+                }
+                arr.add(arr.size(), new xypos(x2,y2));
+            }
+            else if(m < -1){ //기울기가 -1보다 작고 |이 아닐때
+                for(int i = y2; i < y1; i++){
+                    arr.add(arr.size(), new xypos(dxx, dyy));
+                    dyy += 1;
+                    rem += procalm;
+                    dxx = (int)Math.round(rem+temp3);
+                    System.out.print(dxx);
+                    System.out.println(" " + dyy);
+                }
+                arr.add(arr.size(), new xypos(x1,y1));
+            }
+        }
+        panel_control(){
+            setPreferredSize(new Dimension(300, 100));
+
+            x1 = new JTextField();  //좌표값 입력 텍스트필드
+            y1 = new JTextField();
+            x2 = new JTextField();
+            y2 = new JTextField();
+            btn1 = new JButton("DDA");
+            btn2 = new JButton("BresenHam");
+            btnClear = new JButton("Clear");
+
+
+
+
+            setLayout(new GridLayout(0, 4, 2, 2));    // 격자 형태 레이아웃
+            add(new JLabel("    X1   Y1"));
+            add(x1);
+            add(y1);
+            add(btn1);
+            add(new JLabel("    X2   Y2"));
+            add(x2);
+            add(y2);
+            add(btn2);
+            add(new JLabel("    X2   Y2"));
+            add(btnClear);
+
+            btn1.addActionListener(e -> {
+                // 입력값 받아오기
+                int x = Integer.parseInt(x1.getText());
+                int xx = Integer.parseInt(x2.getText());
+                int y = Integer.parseInt(y1.getText());
+                int yy = Integer.parseInt(y2.getText());
+
+                if(x>xx){ //만일 x값이 음수방향으로 증가할 경우 시작점과 끝점을 뒤집는다.
+                    int tmpX=x;
+                    x=xx;
+                    xx=tmpX; //뒤집힌 최종점의 마지막 좌표를 -1하여 (0,0) 좌표가 (-1,1)로 고정되는 현상 해결
+
+                    int tmpY=y;
+                    y=yy;
+                    yy=tmpY;
+                }
+
+                //DDA알고리즘 호출
+                DDA_Algorithm(x,y,xx,yy);
+                gpanel.repaint();
+                //arr.clear();    //좌표리스트 초기화
+            });
+
+            btn2.addActionListener(e->{
+
+                int x = Integer.parseInt(x1.getText());
+                int xx = Integer.parseInt(x2.getText());
+                int y = Integer.parseInt(y1.getText());
+                int yy = Integer.parseInt(y2.getText());
+
+                if(x>xx){
+                    int tmpY=y;
+                    y=yy;
+                    yy=tmpY;
+                }
+
+
+                bresenham_Algorithm(x, y, xx, yy);
+                //브레센햄 알고리즘 집어넣기
+                gpanel.repaint();
+            });
+
+            btnClear.addActionListener(e -> {
+                arr.clear();    //좌표리스트 초기화
+                gpanel.repaint();
+            });
+        }
+    }
+}
