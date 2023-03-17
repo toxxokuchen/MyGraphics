@@ -41,6 +41,12 @@ public class MyClass extends JPanel {
             System.out.println(x+", "+y);
         }
 
+        public int getX() { return x;}
+
+        public int getY() { return y; }
+
+        public void setY(int y){ this.y=y; }
+
     }
 
     class panel_graph extends JPanel{
@@ -68,9 +74,11 @@ public class MyClass extends JPanel {
             g2.drawLine(0, -sizeY, 0, sizeY);
             //그림 그리기
             for(xypos p : arr){
+                g2.setColor(p.color);
                 g2.fillRect(p.x*pix, -(p.y+1)*pix, pix, pix);   // 네모는 왼쪽위에서 아래로 그림
             }
             for(xypos p : arr2){
+                g2.setColor(p.color);
                 g2.fillRect(p.x*pix, -(p.y+1)*pix, pix, pix);   // 네모는 왼쪽위에서 아래로 그림
             }
         }
@@ -78,7 +86,30 @@ public class MyClass extends JPanel {
     class panel_control extends JPanel{
         JTextField x1, y1, x2, y2;
 
-        JButton btn1, btn2, btnClear;
+        JButton btn1, btn2, btnClear, btnCompare;
+
+
+        private void compare(){
+            int distance=arr2.get(0).getY()-arr.get(0).getY(); //높이차를 저장
+            int cnt=0; //점 갯수를 잰다.
+
+            for(xypos pt:arr2){
+                pt.setY(pt.getY()-distance);//브레센햄 알고리즘 배열에 대해 높이차를 없애는 작업을 함
+                cnt++; //점 갯수를 잰다.
+            }
+
+            for(int i=0; i<cnt; i++){
+                if(arr.get(i).getY()!=arr2.get(i).getY()){
+                    arr2.get(i).setColor(Color.RED);
+                    System.out.print("다른 점: ");
+                    arr2.get(i).printP();
+                }
+            }
+
+            for(xypos pt:arr2){
+                pt.setY(pt.getY()+distance);//브레센햄 좌표 원상복구.
+            }
+        }
 
         private void bresenham_Algorithm(int x1, int y1, int x2, int y2){
             int dx=Math.abs(x2-x1);
@@ -184,8 +215,7 @@ public class MyClass extends JPanel {
             btn1 = new JButton("DDA");
             btn2 = new JButton("Bres");
             btnClear = new JButton("Clear");
-
-
+            btnCompare=new JButton("Compare");
 
 
             setLayout(new GridLayout(0, 4, 2, 2));    // 격자 형태 레이아웃
@@ -199,6 +229,7 @@ public class MyClass extends JPanel {
             add(btn2);
             add(new JLabel("    X2   Y2"));
             add(btnClear);
+            add(btnCompare);
 
             btn1.addActionListener(e -> {
                 // 입력값 받아오기
@@ -244,6 +275,12 @@ public class MyClass extends JPanel {
 
             btnClear.addActionListener(e -> {
                 arr.clear();    //좌표리스트 초기화
+                arr2.clear();
+                gpanel.repaint();
+            });
+
+            btnCompare.addActionListener(e->{
+                compare();
                 gpanel.repaint();
             });
         }
