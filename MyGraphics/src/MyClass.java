@@ -102,7 +102,7 @@ public class MyClass extends JPanel {
             arr2.add(arr2.size(), new xypos(x1,y1));
 
 
-            while (x<=xEnd){
+            while (x<xEnd){
                 x++;
                 if(p<0){
                     p+=twoDy;
@@ -133,7 +133,6 @@ public class MyClass extends JPanel {
             int temp3 = x2;
             float rem = 0;
 
-            arr.add(arr.size(), new xypos(dx, dy));
             if(m > 0 && m <= 1) { //기울기가 0부터 1사이일 경우 + 1일 경우
                 for (int i = x1; i < x2; i++) {
                     arr.add(arr.size(), new xypos(dx, dy));//arraylist에 추가
