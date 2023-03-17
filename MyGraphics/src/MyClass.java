@@ -11,6 +11,7 @@ public class MyClass extends JPanel {
     private final int sizeX = numX*pix; // 모눈종이 x축 크기
     private final int sizeY = numY*pix; // 모눈종이 y축 크기
     private ArrayList<xypos> arr;
+    private ArrayList<xypos> arr2;
     private panel_graph gpanel;
 
     MyClass() {
@@ -19,15 +20,27 @@ public class MyClass extends JPanel {
         add(gpanel);
         add(new panel_control());
         arr = new ArrayList<>();
+        arr2 =new ArrayList<>();
     }
 
     //(x,y)좌표 점 클래스
     class xypos{
         int x, y;
+        Color color;//arr 객체 내 xypos 자체에서 색상을 바꿀 수 있게 Color 객체 선언
         public xypos(int x, int y){
             this.x = x;
             this.y = y;
+            color=Color.BLACK;
         }
+
+        public void setColor(Color color){
+            this.color=color;
+        }
+
+        public void printP(){ //좌표를 쉽게 출력하기 위한 메소드
+            System.out.println(x+", "+y);
+        }
+
     }
 
     class panel_graph extends JPanel{
@@ -57,11 +70,55 @@ public class MyClass extends JPanel {
             for(xypos p : arr){
                 g2.fillRect(p.x*pix, -(p.y+1)*pix, pix, pix);   // 네모는 왼쪽위에서 아래로 그림
             }
+            for(xypos p : arr2){
+                g2.fillRect(p.x*pix, -(p.y+1)*pix, pix, pix);   // 네모는 왼쪽위에서 아래로 그림
+            }
         }
     }
     class panel_control extends JPanel{
         JTextField x1, y1, x2, y2;
-        JButton btn1, btnClear;
+
+        JButton btn1, btn2, btnClear;
+
+        private void bresenham_Algorithm(int x1, int y1, int x2, int y2){
+            int dx=Math.abs(x2-x1);
+            int dy=Math.abs(y2-y1);
+            int p=2*dy-dx;
+            int twoDy=2*dy;
+            int twoDyDx=2*(dy-dx);
+            int x, y, xEnd;
+
+            if(x2>x1){
+                x=x1;
+                y=y1;
+                xEnd=x2;;
+            }
+            else{
+                x=x2;
+                y=y2;
+                xEnd=x1;
+            }
+
+            arr2.add(arr2.size(), new xypos(x1,y1));
+
+
+            while (x<=xEnd){
+                x++;
+                if(p<0){
+                    p+=twoDy;
+                }
+                else {
+                    y++;
+                    p += twoDyDx;
+                }
+                arr2.add(arr2.size(), new xypos(x,y));
+            }
+            for(xypos pt:arr2){
+                pt.printP();
+            }
+        }
+
+
         private void DDA_Algorithm(int x1, int y1, int x2, int y2){
             float m = (float)(y2-y1)/(float)(x2-x1);
             float procalm = (float)(x2-x1)/(float)(y2-y1);
@@ -76,15 +133,13 @@ public class MyClass extends JPanel {
             int temp3 = x2;
             float rem = 0;
 
-
+            arr.add(arr.size(), new xypos(dx, dy));
             if(m > 0 && m <= 1) { //기울기가 0부터 1사이일 경우 + 1일 경우
                 for (int i = x1; i < x2; i++) {
                     arr.add(arr.size(), new xypos(dx, dy));//arraylist에 추가
                     dx += 1;
                     rem += m;
                     dy = (int) Math.round(rem + temp1);
-                    System.out.print(dx);
-                    System.out.println(" " + dy);
                 }
                 arr.add(arr.size(), new xypos(x2, y2));
             }
@@ -94,8 +149,6 @@ public class MyClass extends JPanel {
                     dy += 1;
                     rem += procalm;
                     dx = (int)Math.round(rem+temp2);
-                    System.out.print(dx);
-                    System.out.println(" " + dy);
                 }
                 arr.add(arr.size(), new xypos(x2,y2));
             }
@@ -105,8 +158,6 @@ public class MyClass extends JPanel {
                     dx += 1;
                     rem += m;
                     dy = (int)Math.round(rem+temp1);
-                    System.out.print(dx);
-                    System.out.println(" " + dy);
                 }
                 arr.add(arr.size(), new xypos(x2,y2));
             }
@@ -116,20 +167,27 @@ public class MyClass extends JPanel {
                     dyy += 1;
                     rem += procalm;
                     dxx = (int)Math.round(rem+temp3);
-                    System.out.print(dxx);
-                    System.out.println(" " + dyy);
                 }
                 arr.add(arr.size(), new xypos(x1,y1));
+            }
+
+            for(xypos pt:arr){
+                pt.printP();
             }
         }
         panel_control(){
             setPreferredSize(new Dimension(300, 100));
+
             x1 = new JTextField();  //좌표값 입력 텍스트필드
             y1 = new JTextField();
             x2 = new JTextField();
             y2 = new JTextField();
             btn1 = new JButton("DDA");
+            btn2 = new JButton("Bres");
             btnClear = new JButton("Clear");
+
+
+
 
             setLayout(new GridLayout(0, 4, 2, 2));    // 격자 형태 레이아웃
             add(new JLabel("    X1   Y1"));
@@ -139,6 +197,8 @@ public class MyClass extends JPanel {
             add(new JLabel("    X2   Y2"));
             add(x2);
             add(y2);
+            add(btn2);
+            add(new JLabel("    X2   Y2"));
             add(btnClear);
 
             btn1.addActionListener(e -> {
@@ -151,7 +211,7 @@ public class MyClass extends JPanel {
                 if(x>xx){ //만일 x값이 음수방향으로 증가할 경우 시작점과 끝점을 뒤집는다.
                     int tmpX=x;
                     x=xx;
-                    xx=tmpX;
+                    xx=tmpX; //뒤집힌 최종점의 마지막 좌표를 -1하여 (0,0) 좌표가 (-1,1)로 고정되는 현상 해결
 
                     int tmpY=y;
                     y=yy;
@@ -163,6 +223,26 @@ public class MyClass extends JPanel {
                 gpanel.repaint();
                 //arr.clear();    //좌표리스트 초기화
             });
+
+            btn2.addActionListener(e->{
+
+                int x = Integer.parseInt(x1.getText());
+                int xx = Integer.parseInt(x2.getText());
+                int y = Integer.parseInt(y1.getText());
+                int yy = Integer.parseInt(y2.getText());
+
+                if(x>xx){
+                    int tmpY=y;
+                    y=yy;
+                    yy=tmpY;
+                }
+
+
+                bresenham_Algorithm(x, y, xx, yy);
+                //브레센햄 알고리즘 집어넣기
+                gpanel.repaint();
+            });
+
             btnClear.addActionListener(e -> {
                 arr.clear();    //좌표리스트 초기화
                 gpanel.repaint();
