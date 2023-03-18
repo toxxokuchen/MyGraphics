@@ -117,33 +117,90 @@ public class MyClass extends JPanel {
             int p=2*dy-dx;
             int twoDy=2*dy;
             int twoDyDx=2*(dy-dx);
-            int x, y, xEnd;
+
+            int p2=2*dx-dy;
+            int twoDy2=2*dx;
+            int twoDyDx2=2*(dx-dy);
+
+            int x, y, xEnd, yEnd;
+            double m, mm;
 
             if(x2>x1){
                 x=x1;
                 y=y1;
-                xEnd=x2;;
+                xEnd=x2;
+                yEnd=y2;
             }
-            else{
-                x=x2;
-                y=y2;
-                xEnd=x1;
+            else {
+                x = x2;
+                y = y2;
+                xEnd = x1;
+                yEnd = y1;
             }
+
+            m=(double)(yEnd-y)/(xEnd-x);
+            mm=Math.abs(m);
+            System.out.println("m="+m);
 
             arr2.add(arr2.size(), new xypos(x1,y1));
 
+            if(m>=0&&m<=1){ //기울기가 양수고 1이하일 때
 
-            while (x<xEnd){
-                x++;
-                if(p<0){
-                    p+=twoDy;
+                while (x<xEnd){
+                    x++;
+                    if(p<0){
+                        p+=twoDy;
+                    }
+                    else {
+                        y++;
+                        p+=twoDyDx;
+                    }
+                    arr2.add(arr2.size(), new xypos(x,y));
                 }
-                else {
-                    y++;
-                    p += twoDyDx;
-                }
-                arr2.add(arr2.size(), new xypos(x,y));
             }
+            else if(m>1){ //기울기가 양수이고 1보다 클 때
+
+                while(y<yEnd){
+                    y++;
+                    if(p<0){
+                        p+=twoDy2;
+                    }
+                    else{
+                        x++;
+                        p+=twoDyDx2;
+                    }
+                    arr2.add(arr2.size(), new xypos(x,y));
+                }
+            }
+            else if(m<0&&m>=-1){ //기울기가 음수이고 -1 이내일 때
+
+                while (x<xEnd){
+                    x++;
+                    if(p<0){
+                        p+=twoDy;
+                    }
+                    else {
+                        y--;
+                        p+=twoDyDx;
+                    }
+                    arr2.add(arr2.size(), new xypos(x,y));
+                }
+            }
+            else { //기울기가 음수이고 -1 너머일 때
+
+                while(y<yEnd){
+                    y++;
+                    if(p<0){
+                        p+=twoDy2;
+                    }
+                    else{
+                        x--;
+                        p+=twoDyDx2;
+                    }
+                    arr2.add(arr2.size(), new xypos(x,y));
+                }
+            }
+
             for(xypos pt:arr2){
                 pt.printP();
             }
@@ -260,13 +317,13 @@ public class MyClass extends JPanel {
                 int xx = Integer.parseInt(x2.getText());
                 int y = Integer.parseInt(y1.getText());
                 int yy = Integer.parseInt(y2.getText());
-
+/*
                 if(x>xx){
                     int tmpY=y;
                     y=yy;
                     yy=tmpY;
                 }
-
+*/
 
                 bresenham_Algorithm(x, y, xx, yy);
                 //브레센햄 알고리즘 집어넣기
