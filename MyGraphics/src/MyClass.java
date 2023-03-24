@@ -12,6 +12,7 @@ public class MyClass extends JPanel {
     private final int sizeY = numY*pix; // 모눈종이 y축 크기
     private ArrayList<xypos> arr;
     private ArrayList<xypos> arr2;
+    private ArrayList<xypos> arr3;
     private panel_graph gpanel;
 
     MyClass() {
@@ -21,6 +22,7 @@ public class MyClass extends JPanel {
         add(new panel_control());
         arr = new ArrayList<>();
         arr2 =new ArrayList<>();
+        arr3 = new ArrayList<>();
     }
 
     //(x,y)좌표 점 클래스
@@ -81,14 +83,48 @@ public class MyClass extends JPanel {
                 g2.setColor(p.color);
                 g2.fillRect(p.x*pix, -(p.y+1)*pix, pix, pix);   // 네모는 왼쪽위에서 아래로 그림
             }
+            for(xypos p : arr3){
+                g2.setColor(p.color);
+                g2.fillRect(p.x*pix, -(p.y+1)*pix, pix, pix);   // 네모는 왼쪽위에서 아래로 그림
+            }
         }
     }
     class panel_control extends JPanel{
-        JTextField x1, y1, x2, y2;
+        JTextField x1, y1, x2, y2, xc, yc, radius;
 
-        JButton btn1, btn2, btnClear, btnCompare;
+        JButton btn1, btn2, btn3, btnClear, btnCompare;
 
 
+        private void circleMidpoint(int xCenter, int yCenter, int r){
+            int x=0;
+            int y=r;
+            int p=1-r;
+
+            circlePlotPoints(xCenter, yCenter, x, y);
+
+            while(x<y){
+                x++;
+                if(p<0)
+                    p+=2*x+1;
+                else{
+                    y--;
+                    p+=2*(x-y)+1;
+                }
+                circlePlotPoints(xCenter, yCenter, x, y);
+            }
+        }
+
+        private void circlePlotPoints(int xCenter, int yCenter, int x, int y){
+            arr3.add(new xypos(xCenter+x, yCenter+y));
+            arr3.add(new xypos(xCenter-x, yCenter+y));
+            arr3.add(new xypos(xCenter+x, yCenter-y));
+            arr3.add(new xypos(xCenter-x, yCenter-y));
+
+            arr3.add(new xypos(xCenter+y, yCenter+x));
+            arr3.add(new xypos(xCenter-y, yCenter+x));
+            arr3.add(new xypos(xCenter+y, yCenter-x));
+            arr3.add(new xypos(xCenter-y, yCenter-x));
+        }
         private void compare(){
             int distance=arr2.get(0).getY()-arr.get(0).getY(); //높이차를 저장
             int cnt=0; //점 갯수를 잰다.
@@ -280,8 +316,12 @@ public class MyClass extends JPanel {
             y1 = new JTextField();
             x2 = new JTextField();
             y2 = new JTextField();
+            xc = new JTextField();
+            yc = new JTextField();
+            radius = new JTextField();
             btn1 = new JButton("DDA");
             btn2 = new JButton("Bres");
+            btn3 = new JButton("Circ");
             btnClear = new JButton("Clear");
             btnCompare=new JButton("Compare");
 
@@ -295,9 +335,19 @@ public class MyClass extends JPanel {
             add(x2);
             add(y2);
             add(btn2);
-            add(new JLabel("    X2   Y2"));
+            add(new JLabel("           "));
             add(btnClear);
             add(btnCompare);
+            add(new JLabel("           "));
+            add(new JLabel("    Xc    Yc"));
+            add(xc);
+            add(yc);
+            add(btn3);
+            add(new JLabel("           "));
+            add(new JLabel("    RADIUS  "));
+            add(radius);
+
+            add(btn3);
 
             btn1.addActionListener(e -> {
                 // 입력값 받아오기
@@ -338,6 +388,16 @@ public class MyClass extends JPanel {
 
                 bresenham_Algorithm(x, y, xx, yy);
                 //브레센햄 알고리즘 집어넣기
+                gpanel.repaint();
+            });
+
+            btn3.addActionListener(e->{
+
+                int x=Integer.parseInt(xc.getText());
+                int y=Integer.parseInt(yc.getText());
+                int r=Integer.parseInt(radius.getText());
+
+                circleMidpoint(x, y, r);
                 gpanel.repaint();
             });
 
