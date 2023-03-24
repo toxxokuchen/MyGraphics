@@ -158,7 +158,7 @@ public class MyClass extends JPanel {
                     arr2.add(arr2.size(), new xypos(x,y));
                 }
             }
-            else if(m>1){ //기울기가 양수이고 1보다 클 때
+            else if(m>1&&Double.isInfinite(m)==false){ //기울기가 양수이고 1보다 클 때
 
                 while(y<yEnd){
                     y++;
@@ -186,18 +186,29 @@ public class MyClass extends JPanel {
                     arr2.add(arr2.size(), new xypos(x,y));
                 }
             }
-            else { //기울기가 음수이고 -1 너머일 때
-
+            else if (m<-1&&Double.isInfinite(m)==false){ //기울기가 음수이고 -1 너머일 때
                 while(y<yEnd){
-                    y++;
+                    y--;
                     if(p<0){
                         p+=twoDy2;
                     }
                     else{
-                        x--;
+                        x++;
                         p+=twoDyDx2;
                     }
                     arr2.add(arr2.size(), new xypos(x,y));
+                }
+            }
+            else if(m<0) {
+                while (x < xEnd) {
+                    y--;
+                    arr2.add(arr2.size(), new xypos(x, y));
+                }
+            }
+            else{
+                while (y < yEnd) {
+                    y++;
+                    arr2.add(arr2.size(), new xypos(x, y));
                 }
             }
 
