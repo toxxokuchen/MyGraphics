@@ -93,9 +93,9 @@ public class MyClass extends JPanel {
         }
     }
     class panel_control extends JPanel{
-        JTextField x1, y1, x2, y2, xc, yc, ds, radius;
+        JTextField x1, y1, x2, y2, xc, yc, ds, radius, xm, ym;
 
-        JButton btn1, btn2, btn3, btnClear, btnCompare, btnscale;
+        JButton btn1, btn2, btn3, btnClear, btnCompare, btnscale, btnmove;
 
 
         private void circleMidpoint(int xCenter, int yCenter, int r){
@@ -136,6 +136,26 @@ public class MyClass extends JPanel {
                 circlePlotPoints(xCenter, yCenter, x, y);
             }
         }
+        private void circleMove(int xCenter, int yCenter, int r, double scale){
+            arr3.clear();
+            int x=0;
+            double yt=r*scale;
+            int y = (int)Math.round(yt);
+            int p=1-r;
+
+            circlePlotPoints(xCenter, yCenter, x, y);
+
+            while(x<y){
+                x++;
+                if(p<0)
+                    p+=2*x+1;
+                else{
+                    y--;
+                    p+=2*(x-y)+1;
+                }
+                circlePlotPoints(xCenter, yCenter, x, y);
+            }
+        }
         private void circlePlotPoints(int xCenter, int yCenter, int x, int y){
             arr3.add(new xypos(xCenter+x, yCenter+y));
             arr3.add(new xypos(xCenter-x, yCenter+y));
@@ -151,6 +171,8 @@ public class MyClass extends JPanel {
             int distance=arr2.get(0).getY()-arr.get(0).getY(); //높이차를 저장
             int cnt=0; //점 갯수를 잰다.
 
+            System.out.println("Compare...");
+
             for(xypos pt:arr2){
                 pt.setY(pt.getY()-distance);//브레센햄 알고리즘 배열에 대해 높이차를 없애는 작업을 함
                 cnt++; //점 갯수를 잰다.
@@ -158,6 +180,11 @@ public class MyClass extends JPanel {
 
             for(int i=0; i<cnt; i++){
                 if(arr.get(i).getY()!=arr2.get(i).getY()){
+                    arr2.get(i).setColor(Color.RED);
+                    System.out.print("다른 점: ");
+                    arr2.get(i).printP();
+                }
+                else if(arr.get(i).getX()!=arr2.get(i).getX()){
                     arr2.get(i).setColor(Color.RED);
                     System.out.print("다른 점: ");
                     arr2.get(i).printP();
@@ -189,6 +216,7 @@ public class MyClass extends JPanel {
                 xEnd=x2;
                 yEnd=y2;
             }
+
             else {
                 x = x2;
                 y = y2;
@@ -274,8 +302,6 @@ public class MyClass extends JPanel {
                 pt.printP();
             }
         }
-
-
         private void DDA_Algorithm(int x1, int y1, int x2, int y2){
             float m = (float)(y2-y1)/(float)(x2-x1);
             float procalm = (float)(x2-x1)/(float)(y2-y1);
@@ -340,7 +366,9 @@ public class MyClass extends JPanel {
             y2 = new JTextField();
             xc = new JTextField();
             yc = new JTextField();
-            ds = new JTextField();
+            ds = new JTextField("1");
+            xm = new JTextField();
+            ym = new JTextField();
             radius = new JTextField();
             btn1 = new JButton("DDA");
             btn2 = new JButton("Bres");
@@ -348,7 +376,7 @@ public class MyClass extends JPanel {
             btnClear = new JButton("Clear");
             btnCompare=new JButton("Compare");
             btnscale=new JButton("scale");
-
+            btnmove = new JButton("Move");
 
             setLayout(new GridLayout(0, 4, 1, 1));    // 격자 형태 레이아웃
             add(new JLabel("    X1   Y1"));
@@ -382,6 +410,10 @@ public class MyClass extends JPanel {
 
             add(btnscale);
             add(new JLabel("           "));
+            add(new JLabel("     move  "));
+            add(xm);
+            add(ym);
+            add(btnmove);
             add(btnClear);
 
             btn1.addActionListener(e -> {
@@ -420,7 +452,6 @@ public class MyClass extends JPanel {
                     yy=tmpY;
                 }
 */
-
                 bresenham_Algorithm(x, y, xx, yy);
                 //브레센햄 알고리즘 집어넣기
                 gpanel.repaint();
@@ -455,6 +486,19 @@ public class MyClass extends JPanel {
                 double s = Double.parseDouble(ds.getText());
 
                 circleScaling(x, y, r, s);
+                gpanel.repaint();
+            });
+            btnmove.addActionListener(e->{
+                arr3.clear();
+                int x=Integer.parseInt(xc.getText())+Integer.parseInt(xm.getText());
+                xc.setText(x+"");
+                xm.setText("");
+                int y=Integer.parseInt(yc.getText())+Integer.parseInt(ym.getText());
+                yc.setText(y+"");
+                ym.setText("");
+                int r=Integer.parseInt(radius.getText());
+                double s = Double.parseDouble(ds.getText());
+                circleMove(x, y, r, s);
                 gpanel.repaint();
             });
         }
