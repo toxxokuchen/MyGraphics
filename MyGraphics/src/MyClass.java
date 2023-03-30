@@ -1,3 +1,4 @@
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.Line2D;
@@ -13,6 +14,7 @@ public class MyClass extends JPanel {
     private ArrayList<xypos> arr;
     private ArrayList<xypos> arr2;
     private ArrayList<xypos> arr3;
+    private ArrayList<xypos> arr4;
     private panel_graph gpanel;
 
     MyClass() {
@@ -23,6 +25,7 @@ public class MyClass extends JPanel {
         arr = new ArrayList<>();
         arr2 =new ArrayList<>();
         arr3 = new ArrayList<>();
+        arr4 = new ArrayList<>();
     }
 
     //(x,y)좌표 점 클래스
@@ -90,9 +93,9 @@ public class MyClass extends JPanel {
         }
     }
     class panel_control extends JPanel{
-        JTextField x1, y1, x2, y2, xc, yc, radius;
+        JTextField x1, y1, x2, y2, xc, yc, ds, radius;
 
-        JButton btn1, btn2, btn3, btnClear, btnCompare;
+        JButton btn1, btn2, btn3, btnClear, btnCompare, btnscale;
 
 
         private void circleMidpoint(int xCenter, int yCenter, int r){
@@ -113,7 +116,26 @@ public class MyClass extends JPanel {
                 circlePlotPoints(xCenter, yCenter, x, y);
             }
         }
+        private void circleScaling(int xCenter, int yCenter, int r, double scale){
+            arr3.clear();
+            int x=0;
+            double yt=r*scale;
+            int y = (int)Math.round(yt);
+            int p=1-r;
 
+            circlePlotPoints(xCenter, yCenter, x, y);
+
+            while(x<y){
+                x++;
+                if(p<0)
+                    p+=2*x+1;
+                else{
+                    y--;
+                    p+=2*(x-y)+1;
+                }
+                circlePlotPoints(xCenter, yCenter, x, y);
+            }
+        }
         private void circlePlotPoints(int xCenter, int yCenter, int x, int y){
             arr3.add(new xypos(xCenter+x, yCenter+y));
             arr3.add(new xypos(xCenter-x, yCenter+y));
@@ -310,7 +332,7 @@ public class MyClass extends JPanel {
             }
         }
         panel_control(){
-            setPreferredSize(new Dimension(300, 100));
+            setPreferredSize(new Dimension(300, 150));
 
             x1 = new JTextField();  //좌표값 입력 텍스트필드
             y1 = new JTextField();
@@ -318,15 +340,17 @@ public class MyClass extends JPanel {
             y2 = new JTextField();
             xc = new JTextField();
             yc = new JTextField();
+            ds = new JTextField();
             radius = new JTextField();
             btn1 = new JButton("DDA");
             btn2 = new JButton("Bres");
             btn3 = new JButton("Circ");
             btnClear = new JButton("Clear");
             btnCompare=new JButton("Compare");
+            btnscale=new JButton("scale");
 
 
-            setLayout(new GridLayout(0, 4, 2, 2));    // 격자 형태 레이아웃
+            setLayout(new GridLayout(0, 4, 1, 1));    // 격자 형태 레이아웃
             add(new JLabel("    X1   Y1"));
             add(x1);
             add(y1);
@@ -336,8 +360,12 @@ public class MyClass extends JPanel {
             add(y2);
             add(btn2);
             add(new JLabel("           "));
-            add(btnClear);
+            add(new JLabel("           "));
+            add(new JLabel("           "));
             add(btnCompare);
+            add(new JLabel("           "));
+            add(new JLabel("           "));
+            add(new JLabel("           "));
             add(new JLabel("           "));
             add(new JLabel("    Xc    Yc"));
             add(xc);
@@ -348,6 +376,13 @@ public class MyClass extends JPanel {
             add(radius);
 
             add(btn3);
+            add(new JLabel("           "));
+            add(new JLabel("    SCALE  "));
+            add(ds);
+
+            add(btnscale);
+            add(new JLabel("           "));
+            add(btnClear);
 
             btn1.addActionListener(e -> {
                 // 입력값 받아오기
@@ -404,11 +439,22 @@ public class MyClass extends JPanel {
             btnClear.addActionListener(e -> {
                 arr.clear();    //좌표리스트 초기화
                 arr2.clear();
+                arr3.clear();
                 gpanel.repaint();
             });
 
             btnCompare.addActionListener(e->{
                 compare();
+                gpanel.repaint();
+            });
+            btnscale.addActionListener(e->{
+
+                int x=Integer.parseInt(xc.getText());
+                int y=Integer.parseInt(yc.getText());
+                int r=Integer.parseInt(radius.getText());
+                double s = Double.parseDouble(ds.getText());
+
+                circleScaling(x, y, r, s);
                 gpanel.repaint();
             });
         }
