@@ -303,6 +303,17 @@ public class MyClass extends JPanel {
             }
         }
         private void DDA_Algorithm(int x1, int y1, int x2, int y2){
+            if(x1>x2){ //x축의 방향이 반대일 시 뒤집는 연산을 메소드 안으로 가져옴.
+                int tmpX=x1;
+                x1=x2;
+                x2=tmpX;
+
+                int tmpY=y1;
+                y1=y2;
+                y2=tmpY;
+            }
+
+
             float m = (float)(y2-y1)/(float)(x2-x1);
             float procalm = (float)(x2-x1)/(float)(y2-y1);
             System.out.println(m);
@@ -422,16 +433,6 @@ public class MyClass extends JPanel {
                 int xx = Integer.parseInt(x2.getText());
                 int y = Integer.parseInt(y1.getText());
                 int yy = Integer.parseInt(y2.getText());
-
-                if(x>xx){ //만일 x값이 음수방향으로 증가할 경우 시작점과 끝점을 뒤집는다.
-                    int tmpX=x;
-                    x=xx;
-                    xx=tmpX; //뒤집힌 최종점의 마지막 좌표를 -1하여 (0,0) 좌표가 (-1,1)로 고정되는 현상 해결
-
-                    int tmpY=y;
-                    y=yy;
-                    yy=tmpY;
-                }
 
                 //DDA알고리즘 호출
                 DDA_Algorithm(x,y,xx,yy);
