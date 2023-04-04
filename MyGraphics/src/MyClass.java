@@ -15,6 +15,7 @@ public class MyClass extends JPanel {
     private ArrayList<xypos> arr2;
     private ArrayList<xypos> arr3;
     private ArrayList<xypos> arr4;
+    private Triangle tri;
     private panel_graph gpanel;
 
     MyClass() {
@@ -29,12 +30,35 @@ public class MyClass extends JPanel {
     }
 
     //(x,y)좌표 점 클래스
+
+    class Triangle{
+
+        xypos p1, p2, p3;
+
+        public Triangle(int x1, int y1, int x2, int y2, int x3, int y3){
+            p1=new xypos(x1, y1);
+            p2=new xypos(x2,y2);
+            p3=new xypos(x3, y3);
+        }
+        public void printT(){
+            System.out.println("Triangle");
+            p1.printP();
+            p2.printP();
+            p3.printP();
+            System.out.println("end");
+        }
+
+        @Override
+        public void finalize(){
+        }
+    }
     class xypos{
-        int x, y;
+        int x, y, homogen; // homogen은 3x3 매트릭스 연산을 위해 추가함.
         Color color;//arr 객체 내 xypos 자체에서 색상을 바꿀 수 있게 Color 객체 선언
         public xypos(int x, int y){
             this.x = x;
             this.y = y;
+            this.homogen=0; //좌표에 영향 받지 않게 함.
             color=Color.BLACK;
         }
 
@@ -93,11 +117,15 @@ public class MyClass extends JPanel {
         }
     }
     class panel_control extends JPanel{
-        JTextField x1, y1, x2, y2, xc, yc, ds, radius, xm, ym;
+        JTextField x1, y1, x2, y2, x3, y3, xc, yc, ds, radius, xm, ym;
 
-        JButton btn1, btn2, btn3, btnClear, btnCompare, btnscale, btnmove;
+        JButton btn1, btn2, btn3, btn4, btnClear, btnCompare, btnscale, btnmove;
 
-
+        private void triangleDraw(){
+            DDA_Algorithm(tri.p1.getX(), tri.p1.getY(), tri.p2.getX(), tri.p2.getY());
+            DDA_Algorithm(tri.p2.getX(), tri.p2.getY(), tri.p3.getX(), tri.p3.getY());
+            DDA_Algorithm(tri.p3.getX(), tri.p3.getY(), tri.p1.getX(), tri.p1.getY());
+        }
         private void circleMidpoint(int xCenter, int yCenter, int r){
             int x=0;
             int y=r;
@@ -303,6 +331,9 @@ public class MyClass extends JPanel {
             }
         }
         private void DDA_Algorithm(int x1, int y1, int x2, int y2){
+            float m;
+            float procalm;
+
             if(x1>x2){ //x축의 방향이 반대일 시 뒤집는 연산을 메소드 안으로 가져옴.
                 int tmpX=x1;
                 x1=x2;
@@ -314,8 +345,8 @@ public class MyClass extends JPanel {
             }
 
 
-            float m = (float)(y2-y1)/(float)(x2-x1);
-            float procalm = (float)(x2-x1)/(float)(y2-y1);
+            m = (float)(y2-y1)/(float)(x2-x1);
+            procalm = (float)(x2-x1)/(float)(y2-y1);
             System.out.println(m);
             System.out.println(procalm);
             int dx = x1;
@@ -363,6 +394,13 @@ public class MyClass extends JPanel {
                 }
                 arr.add(arr.size(), new xypos(x1,y1));
             }
+            else if (Double.isInfinite(procalm)){
+                for(int i=x1; i<x2; i++){
+                    arr.add(arr.size(), new xypos(dx, dy));
+                    dx+=1;
+                }
+                arr.add(arr.size(), new xypos(x1,y1));
+            }
 
             for(xypos pt:arr){
                 pt.printP();
@@ -375,6 +413,8 @@ public class MyClass extends JPanel {
             y1 = new JTextField();
             x2 = new JTextField();
             y2 = new JTextField();
+            x3 = new JTextField();
+            y3 = new JTextField();
             xc = new JTextField();
             yc = new JTextField();
             ds = new JTextField("1");
@@ -384,6 +424,7 @@ public class MyClass extends JPanel {
             btn1 = new JButton("DDA");
             btn2 = new JButton("Bres");
             btn3 = new JButton("Circ");
+            btn4 = new JButton("Triangle");
             btnClear = new JButton("Clear");
             btnCompare=new JButton("Compare");
             btnscale=new JButton("scale");
@@ -398,14 +439,14 @@ public class MyClass extends JPanel {
             add(x2);
             add(y2);
             add(btn2);
-            add(new JLabel("           "));
-            add(new JLabel("           "));
-            add(new JLabel("           "));
+            add(new JLabel("    X3   Y3"));
+            add(x3);
+            add(y3);
             add(btnCompare);
             add(new JLabel("           "));
             add(new JLabel("           "));
             add(new JLabel("           "));
-            add(new JLabel("           "));
+            add(btn4);
             add(new JLabel("    Xc    Yc"));
             add(xc);
             add(yc);
@@ -468,10 +509,24 @@ public class MyClass extends JPanel {
                 gpanel.repaint();
             });
 
+            btn4.addActionListener(e->{ //삼각형 그리는 알고리즘
+                int x = Integer.parseInt(x1.getText());
+                int xx = Integer.parseInt(x2.getText());
+                int xxx = Integer.parseInt(x2.getText());
+                int y = Integer.parseInt(y1.getText());
+                int yy = Integer.parseInt(y2.getText());
+                int yyy = Integer.parseInt(y2.getText());
+
+                tri=new Triangle(x, y, xx, yy, xxx, yyy);
+                triangleDraw();
+                gpanel.repaint();
+            });
+
             btnClear.addActionListener(e -> {
                 arr.clear();    //좌표리스트 초기화
                 arr2.clear();
                 arr3.clear();
+                tri.finalize();
                 gpanel.repaint();
             });
 
