@@ -1,0 +1,30 @@
+import java.awt.*;
+import java.awt.event.*;
+
+//프레임에 필요한 awt와 마우스이벤트에 필요한 event  import
+
+public class ClickTest extends Frame {
+    private TextField point;
+    public ClickTest(String title){
+        super(title);
+        point = new TextField(10);
+        Canvas canvas = new Canvas();
+        canvas.addMouseListener(new MouseAdapter()
+        {
+            public void mouseClicked(MouseEvent e){
+                point.setText("X:"+e.getX() + "Y:" + e.getY());
+            }
+        });
+        add(point,"North");
+        add(canvas,"Center");
+//프레임에 배치
+    }
+    public static void main (String args[])
+    {
+        ClickTest mouse = new ClickTest("내부 무명클래스 예제");
+        mouse.setSize(300,200);
+        mouse.setVisible(true);
+//메인에서 타이틀과 프레임크기 표시여부 확인
+    }
+
+}
